@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaMusica</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="app">
+    <section class="panel">
+      <h1 class="logo">🎵 LaMusica</h1>
+      <p class="subtitle">Search for song lyrics, or paste them manually.</p>
+
+      <form method="POST" class="lyrics-form" id="lyricsForm">
+        <input type="hidden" name="action" id="actionInput">
+
+        <label for="artist">Artist name</label>
+        <input
+          type="text"
+          id="artist"
+          name="artist"
+          value="{{ artist or '' }}"
+          placeholder="Enter artist name"
+        >
+
+        <label for="song">Song title</label>
+        <input
+          type="text"
+          id="song"
+          name="song"
+          value="{{ song or '' }}"
+          placeholder="Enter song title"
+        >
+
+        <button type="submit" name="fetch_lyrics" value="1" class="btn secondary" id="fetchBtn">
+          <span class="btn-text">Fetch Lyrics</span>
+          <span class="spinner"></span>
+        </button>
+
+        <label for="lyrics">Lyrics</label>
+        <textarea
+          id="lyrics"
+          name="lyrics"
+          placeholder="Paste lyrics here"
+        >{{ lyrics or '' }}</textarea>
+
+        <button type="submit" name="analyze_emotion" value="1" class="btn primary" id="analyzeBtn">
+          Analyze Emotion
+        </button>
+      </form>
+
+      {% if result %}
+        <div class="result-box">
+          <h2>Result</h2>
+          <p>{{ result }}</p>
+        </div>
+      {% endif %}
+
+      {% if chart_labels and chart_values %}
+        <div class="result-box">
+          <h2>Emotion Percentages</h2>
+          <div class="chart-wrap">
+            <canvas id="emotionChart"></canvas>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("lyricsForm");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const actionInput = document.getElementById("actionInput");
+
+    form.addEventListener("submit", function (event) {
+      const submitter = event.submitter;
+
+      if (submitter) {
+        actionInput.value = submitter.name;
+      }
+
+      if (submitter && submitter.name === "fetch_lyrics") {
+        fetchBtn.disabled = true;
+        fetchBtn.classList.add("loading");
+
+        const text = fetchBtn.querySelector(".btn-text");
+        if (text) {
+          text.textContent = "Fetching...";
+        }
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  {% if chart_labels and chart_values %}
+  <script>
+    const labels = {{ chart_labels | tojson }};
+    const values = {{ chart_values | tojson }};
+
+    const ctx = document.getElementById("emotionChart").getContext("2d");
+
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Emotion %",
+          data: values,
+          backgroundColor: [
+            "#8b5cf6",
+            "#60a5fa",
+            "#f87171",
+            "#fbbf24",
+            "#34d399"
+          ],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: "#f5f7ff"
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: "#f5f7ff" },
+            grid: { color: "rgba(255,255,255,0.08)" }
+          },
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { color: "#f5f7ff" },
+            grid: { color: "rgba(255,255,255,0.08)" }
+          }
+        }
+      }
+    });
+  </script>
+  {% endif %}
+</body>
+</html>
