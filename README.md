@@ -80,7 +80,3 @@ The current version of LaMusica uses five categories:
 - The app depends on the Lyrics.ovh API for automatic lyric retrieval.
 - If lyrics are not available through the API, users can paste them manually.
 - The emotion analysis is keyword-based, so it is best treated as a prototype rather than a production-ready classifier.
-
-## License
-
-Add a license here if needed.****
