@@ -77,5 +77,5 @@ python app.py
 ```
 
 ## References
-- Lyrics.ovh provides a simple API for retrieving song lyrics [web:7].
-- Chart.js documentation can be used for configuring the bar chart [web:8][web:10][web:13].
+- Lyrics.ovh provides a simple API for retrieving song lyrics.
+- Chart.js documentation can be used for configuring the bar chart.
